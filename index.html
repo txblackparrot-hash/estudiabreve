@@ -1,0 +1,182 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Planner Inteligente PRO</title>
+
+<style>
+*{
+    margin:0;
+    padding:0;
+    box-sizing:border-box;
+    font-family:'Segoe UI', sans-serif;
+}
+
+body{
+    background: linear-gradient(135deg,#0f2027,#203a43,#2c5364);
+    display:flex;
+    justify-content:center;
+    align-items:center;
+    min-height:100vh;
+    color:white;
+}
+
+.container{
+    background:rgba(255,255,255,0.08);
+    backdrop-filter:blur(15px);
+    border-radius:20px;
+    padding:40px;
+    width:90%;
+    max-width:750px;
+    box-shadow:0 15px 40px rgba(0,0,0,0.5);
+}
+
+h1{
+    text-align:center;
+    margin-bottom:20px;
+}
+
+input, textarea, button{
+    width:100%;
+    padding:12px;
+    margin-top:10px;
+    border:none;
+    border-radius:10px;
+    outline:none;
+}
+
+input, textarea{
+    background:rgba(255,255,255,0.15);
+    color:white;
+}
+
+textarea{
+    resize:none;
+    height:80px;
+}
+
+button{
+    background:linear-gradient(90deg,#00c6ff,#0072ff);
+    color:white;
+    font-weight:bold;
+    cursor:pointer;
+    transition:0.3s;
+}
+
+button:hover{
+    transform:scale(1.05);
+}
+
+.result{
+    margin-top:25px;
+    padding:20px;
+    background:rgba(0,0,0,0.4);
+    border-radius:15px;
+}
+</style>
+</head>
+
+<body>
+
+<div class="container">
+<h1>📚 Planner Inteligente PRO</h1>
+
+<input type="text" id="nombre" placeholder="Tu nombre">
+<input type="number" id="edad" placeholder="Tu edad">
+<input type="text" id="colegio" placeholder="Nombre de tu colegio">
+<input type="text" id="materia" placeholder="¿De qué tienes examen?">
+<input type="date" id="fechaExamen">
+<textarea id="temas" placeholder="Escribe los temas separados por coma"></textarea>
+
+<button onclick="generarPlan()">Generar Plan PRO</button>
+
+<div class="result" id="resultado"></div>
+</div>
+
+<script>
+function generarPlan(){
+
+const nombre = document.getElementById("nombre").value;
+const edad = parseInt(document.getElementById("edad").value);
+const colegio = document.getElementById("colegio").value;
+const materia = document.getElementById("materia").value;
+const fechaExamen = new Date(document.getElementById("fechaExamen").value);
+const temasInput = document.getElementById("temas").value;
+
+if(!nombre || !edad || !colegio || !materia || !temasInput || isNaN(fechaExamen)){
+    alert("Completa todos los campos.");
+    return;
+}
+
+const hoy = new Date();
+const diasRestantes = Math.ceil((fechaExamen - hoy) / (1000*60*60*24));
+
+if(diasRestantes <= 0){
+    alert("La fecha debe ser futura.");
+    return;
+}
+
+const temas = temasInput.split(",");
+const diasPorTema = Math.floor(diasRestantes / temas.length) || 1;
+
+// Recomendación de horas según edad
+let horasPorDia;
+
+if(edad <= 12){
+    horasPorDia = 2;
+}else if(edad <= 16){
+    horasPorDia = 3;
+}else if(edad <= 18){
+    horasPorDia = 4;
+}else{
+    horasPorDia = 5;
+}
+
+let explicacion = "";
+
+if(materia.toLowerCase().includes("matem")){
+    explicacion = "Las matemáticas fortalecen el pensamiento lógico y la resolución de problemas.";
+}else if(materia.toLowerCase().includes("fis")){
+    explicacion = "La física estudia la energía, el movimiento y las leyes del universo.";
+}else if(materia.toLowerCase().includes("quim")){
+    explicacion = "La química analiza la composición y transformación de la materia.";
+}else{
+    explicacion = "Organizar tu estudio con anticipación aumenta tus probabilidades de éxito.";
+}
+
+let planHTML = `
+<h2>Hola ${nombre} 👋</h2>
+<p><strong>Edad:</strong> ${edad} años</p>
+<p><strong>Colegio:</strong> ${colegio}</p>
+<p><strong>Examen de:</strong> ${materia}</p>
+<p><strong>Días restantes:</strong> ${diasRestantes} días</p>
+<p>${explicacion}</p>
+<h3>📅 Plan de Estudio Personalizado:</h3>
+`;
+
+let fechaInicio = new Date();
+
+temas.forEach((tema, index) => {
+
+    let fechaInicioTema = new Date(fechaInicio);
+    fechaInicioTema.setDate(fechaInicio.getDate() + (diasPorTema * index));
+
+    let fechaFinTema = new Date(fechaInicioTema);
+    fechaFinTema.setDate(fechaInicioTema.getDate() + diasPorTema - 1);
+
+    planHTML += `
+    <p>
+    📌 <strong>${tema.trim()}</strong><br>
+    Estudiar del ${fechaInicioTema.toLocaleDateString()} al ${fechaFinTema.toLocaleDateString()}<br>
+    ${horasPorDia} horas por día
+    </p>
+    `;
+});
+
+document.getElementById("resultado").innerHTML = planHTML;
+}
+</script>
+
+</body>
+</html>
